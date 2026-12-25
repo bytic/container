@@ -4,11 +4,13 @@ declare(strict_types=1);
 namespace Nip\Container\Tests;
 
 use Nip\Container\Container;
+use Nip\Container\ServiceProviders\Providers\AbstractServiceProvider;
 use Nip\Container\Tests\Fixtures\DemoServiceProvider;
 use Nip\Container\Tests\Fixtures\ModulesService;
 use Nip\Container\Utility\BuildSymfonyContainer;
 use Symfony\Component\DependencyInjection\Container as NativeContainer;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\Exception\ServiceNotFoundException;
 use Symfony\Component\DependencyInjection\Reference;
 
 /**
@@ -135,5 +137,34 @@ class ContainerTest extends AbstractTestCase
 
         self::assertTrue($container->has(DemoServiceProvider::DUMMY_CONSTANT));
         self::assertEquals('value', $container->get(DemoServiceProvider::DUMMY_CONSTANT));
+    }
+
+    public function testProvidedButNotRegisteredServiceThrows(): void
+    {
+        $provider = new class () extends AbstractServiceProvider {
+            public function provides(): array
+            {
+                return ['ghost'];
+            }
+
+            public function register(): void
+            {
+            }
+        };
+        $container = new Container();
+        $container->addServiceProvider($provider);
+
+        $this->expectException(ServiceNotFoundException::class);
+        $this->expectExceptionMessage('does not register it');
+        $container->get('ghost');
+    }
+
+    public function testCompileDoesNotWriteFiles(): void
+    {
+        $file = dirname(__DIR__, 2) . '/cache/container.php';
+        $container = new Container();
+        $container->compile();
+
+        self::assertFileDoesNotExist($file);
     }
 }

@@ -93,11 +93,15 @@ abstract class SymfonyContainer implements  \Symfony\Component\DependencyInjecti
      */
     public function has($id): bool
     {
-        if ($this->symfonyContainer->hasParameter($id)) {
-            return true;
-        }
+        return $this->isBound($id);
+    }
 
-        return $this->symfonyContainer->has($id);
+    /**
+     * Checks only the Symfony container, without asking the service providers.
+     */
+    public function isBound(string $id): bool
+    {
+        return $this->symfonyContainer->hasParameter($id) || $this->symfonyContainer->has($id);
     }
 
     /**
@@ -178,7 +182,6 @@ abstract class SymfonyContainer implements  \Symfony\Component\DependencyInjecti
     {
         $this->registerProviders();
         $this->symfonyContainer->compile();
-        BuildSymfonyContainer::cache($this->symfonyContainer);
     }
 
     protected function registerProviders()
