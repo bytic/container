@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace Nip\Container\Delegates;
@@ -15,12 +16,11 @@ use Symfony\Component\DependencyInjection\Exception\ServiceNotFoundException;
  */
 class ServiceProvidersContainer implements ContainerDelegateInterface
 {
-
-    public const NAME = 'service-providers';
-
     use ServiceProviderAwareTrait;
     use ContainerArrayAccessTrait;
     use ContainerAwareTrait;
+
+    public const NAME = 'service-providers';
 
     public function get(string $id, int $invalidBehavior = ContainerInterface::EXCEPTION_ON_INVALID_REFERENCE): ?object
     {

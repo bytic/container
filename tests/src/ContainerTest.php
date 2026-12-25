@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace Nip\Container\Tests;
@@ -7,7 +8,6 @@ use Nip\Container\Container;
 use Nip\Container\ServiceProviders\Providers\AbstractServiceProvider;
 use Nip\Container\Tests\Fixtures\DemoServiceProvider;
 use Nip\Container\Tests\Fixtures\ModulesService;
-use Nip\Container\Utility\BuildSymfonyContainer;
 use Symfony\Component\DependencyInjection\Container as NativeContainer;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Exception\ServiceNotFoundException;
@@ -70,7 +70,7 @@ class ContainerTest extends AbstractTestCase
 
     public function testSetsAndGetServiceShared()
     {
-        $container = new Container;
+        $container = new Container();
 
         $container->add('service', '\stdClass', true);
         static::assertTrue($container->has('service'));
@@ -88,8 +88,8 @@ class ContainerTest extends AbstractTestCase
      */
     public function testSetsAndGetInstanceAsShared()
     {
-        $container = new Container;
-        $class = new \stdClass;
+        $container = new Container();
+        $class = new \stdClass();
         $container->add('service', $class);
         static::assertTrue($container->has('service'));
         static::assertSame($container->get('service'), $class);
