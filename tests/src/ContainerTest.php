@@ -141,7 +141,7 @@ class ContainerTest extends AbstractTestCase
 
     public function testProvidedButNotRegisteredServiceThrows(): void
     {
-        $provider = new class () extends AbstractServiceProvider {
+        $provider = new class() extends AbstractServiceProvider {
             public function provides(): array
             {
                 return ['ghost'];
