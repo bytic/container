@@ -159,6 +159,43 @@ class ContainerTest extends AbstractTestCase
         $container->get('ghost');
     }
 
+    public function testMissingServiceInsideAProvidedServiceThrows(): void
+    {
+        $provider = new class() extends AbstractServiceProvider {
+            public int $calls = 0;
+
+            public function provides(): array
+            {
+                return ['mailer'];
+            }
+
+            public function register(): void
+            {
+                $this->getContainer()->share('mailer', function () {
+                    if (++$this->calls > 5) {
+                        throw new \LogicException('The container asks for the service again and again.');
+                    }
+
+                    return $this->getContainer()->get('missing');
+                });
+            }
+        };
+        $container = new Container();
+        $container->addServiceProvider($provider);
+
+        for ($i = 0; $i < 2; ++$i) {
+            try {
+                $container->get('mailer');
+                self::fail('No exception');
+            } catch (ServiceNotFoundException $exception) {
+                self::assertSame('missing', $exception->getId());
+            }
+        }
+
+        $container->share('missing', new \stdClass());
+        self::assertSame($container->get('missing'), $container->get('mailer'));
+    }
+
     public function testCompileDoesNotWriteFiles(): void
     {
         $file = dirname(__DIR__, 2) . '/cache/container.php';
