@@ -1,26 +1,24 @@
 <?php
+
 declare(strict_types=1);
 
 namespace Nip\Container\Bridges;
 
 use Closure;
-use Nip\Container\ServiceProviders\ServiceProviderAwareTrait;
 use Nip\Container\Utility\BuildSymfonyContainer;
 use Nip\Utility\Stringable;
 use Ramsey\Collection\GenericArray;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Definition;
-use Symfony\Component\DependencyInjection\Exception\ParameterNotFoundException;
 use UnitEnum;
 
 /**
  * Class LeagueContainer
  * @package Nip\Container\Bridges
  */
-abstract class SymfonyContainer implements  \Symfony\Component\DependencyInjection\ContainerInterface
+abstract class SymfonyContainer implements \Symfony\Component\DependencyInjection\ContainerInterface
 {
-
     protected $symfonyContainer;
 
     public function __construct(?ContainerInterface $container = null)
@@ -70,11 +68,11 @@ abstract class SymfonyContainer implements  \Symfony\Component\DependencyInjecti
             $this->symfonyContainer->set($alias, $abstract);
             return;
         }
-//        if (is_string($abstract)) {
-//            $abstract = function () use ($abstract) {
-//                return $this->get($abstract);
-//            };
-//        }
+        //        if (is_string($abstract)) {
+        //            $abstract = function () use ($abstract) {
+        //                return $this->get($abstract);
+        //            };
+        //        }
         $this->symfonyContainer->setAlias($alias, $abstract);
     }
 
@@ -93,11 +91,15 @@ abstract class SymfonyContainer implements  \Symfony\Component\DependencyInjecti
      */
     public function has($id): bool
     {
-        if ($this->symfonyContainer->hasParameter($id)) {
-            return true;
-        }
+        return $this->isBound($id);
+    }
 
-        return $this->symfonyContainer->has($id);
+    /**
+     * Checks only the Symfony container, without asking the service providers.
+     */
+    public function isBound(string $id): bool
+    {
+        return $this->symfonyContainer->hasParameter($id) || $this->symfonyContainer->has($id);
     }
 
     /**
@@ -178,7 +180,6 @@ abstract class SymfonyContainer implements  \Symfony\Component\DependencyInjecti
     {
         $this->registerProviders();
         $this->symfonyContainer->compile();
-        BuildSymfonyContainer::cache($this->symfonyContainer);
     }
 
     protected function registerProviders()
